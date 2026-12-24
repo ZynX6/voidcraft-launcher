@@ -13,3 +13,5 @@ label = "Void Launcher"
 [package.metadata.android.sdk]
 min_sdk_version = 24
 target_sdk_version = 34
+[lib]
+crate-type = ["cdylib", "rlib"]
