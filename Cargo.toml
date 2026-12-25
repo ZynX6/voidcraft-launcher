@@ -8,6 +8,9 @@ crate-type = ["cdylib"]
 
 [dependencies]
 macroquad = "0.4"
+reqwest = { version = "0.12", features = ["blocking", "json", "rustls-tls"], default-features = false }
+serde = { version = "1", features = ["derive"] }
+anyhow = "1"
 
 [package.metadata.android]
 package = "com.zynx6.voidlauncher"
