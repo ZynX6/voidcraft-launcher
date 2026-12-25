@@ -37,4 +37,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: void-launcher-apk
-          path: target/aarch64-linux-android/debug/apk/*.apk
+          path: "**/*.apk"
