@@ -1,17 +1,8 @@
-[package]
-name = "void-launcher"
-version = "0.1.0"
-edition = "2021"
-
-[dependencies]
-eframe = { version = "0.29", features = ["android-native-activity"] }
-egui = "0.29"
-winit = { version = "0.30", features = ["android-native-activity"] }
-[package.metadata.android]
-package = "com.void.launcher"
-label = "Void Launcher"
-[package.metadata.android.sdk]
-min_sdk_version = 24
-target_sdk_version = 34
-[lib]
-crate-type = ["cdylib", "rlib"]
+include!("main.rs");
+#[cfg(target_os = "android")]
+#[no_mangle]
+fn android_main(app: winit::platform::android::activity::AndroidApp) {
+let mut options = eframe::NativeOptions::default();
+options.android_app = Some(app);
+let _ = eframe::run_native("Void Launcher", options, Box::new(|_| Ok(Box::new(Void::default()))));
+}
