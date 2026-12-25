@@ -1,4 +1,4 @@
-package com.void.launcher
+package com.voidcraft.launcher
 
 import android.app.Activity
 import android.os.Bundle
@@ -12,7 +12,7 @@ import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
     private lateinit var status: TextView
-  override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         status = TextView(this).apply {
