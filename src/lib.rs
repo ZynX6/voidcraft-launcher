@@ -68,7 +68,7 @@ async fn main() {
         let (w, h) = (screen_width(), screen_height());
         draw_text("VOID LAUNCHER",
             w/2.0-150.0, h*0.3, 42.0, WHITE);
-        draw_text(&status.lock().unwrap(),
+        draw_text(&status.lock().unwrap().clone(),
             w/2.0-160.0, h*0.4, 22.0, GRAY);
         let btn = Rect::new(w/2.0-110.0, h*0.55, 220.0, 65.0);
         let m = mouse_position();
