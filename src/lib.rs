@@ -1,33 +1,45 @@
 use macroquad::prelude::*;
+use serde::Deserialize;
+use std::sync::{Arc, Mutex};
+use std::io::Write;
 
-#[macroquad::main("Void Launcher")]
-async fn main() {
-    let mut status = "Minecraft 26.3 - Android 8".to_string();
+const MANIFEST: &str =
+    "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 
-    loop {
-        clear_background(Color::from_rgba(18, 18, 18, 255));
+#[derive(Deserialize)]
+struct Manifest { versions: Vec<Version> }
+#[derive(Deserialize)]
+struct Version { id: String, url: String }
+#[derive(Deserialize)]
+struct VersionInfo { downloads: Downloads }
+#[derive(Deserialize)]
+struct Downloads { client: FileInfo }
+#[derive(Deserialize)]
+struct FileInfo { url: String, size: u64 }
 
-        let w = screen_width();
-        let h = screen_height();
+fn download_26_3(status: Arc<Mutex<String>>) {
+    let set = |s: &str| *status.lock().unwrap() = s.to_string();
 
-        draw_text("VOID LAUNCHER", w / 2.0 - 150.0, h * 0.30, 42.0, WHITE);
-        draw_text(&status, w / 2.0 - 140.0, h * 0.40, 24.0, GRAY);
+    let result = (|| -> anyhow::Result<()> {
+        set("Searching 26.3...");
+        let manifest: Manifest = reqwest::blocking::get(MANIFEST)?.json()?;
+        let version = manifest.versions.iter()
+            .find(|v| v.id == "26.3")
+            .ok_or_else(|| anyhow::anyhow!("26.3 not found"))?;
 
-        // زر PLAY
-        let btn = Rect::new(w / 2.0 - 110.0, h * 0.55, 220.0, 65.0);
-        let mouse = mouse_position();
-        let hover = btn.contains(vec2(mouse.0, mouse.1));
+        let info: VersionInfo =
+            reqwest::blocking::get(&version.url)?.json()?;
 
-        draw_rectangle(
-            btn.x, btn.y, btn.w, btn.h,
-            if hover { GREEN } else { DARKGREEN },
-        );
-        draw_text("PLAY", btn.x + 75.0, btn.y + 42.0, 32.0, WHITE);
+        set("Downloading client.jar...");
+        let bytes = reqwest::blocking::get(&info.downloads.client.url)?
+            .bytes()?;
 
-        if hover && is_mouse_button_pressed(MouseButton::Left) {
-            status = "Loading 26.3...".to_string();
+        if bytes.len() as u64 != info.downloads.client.size {
+            anyhow::bail!("Download incomplete");
         }
 
-        next_frame().await;
-    }
-}
+        let dir = "/sdcard/Download/VoidLauncher/26.3";
+        std::fs::create_dir_all(dir)?;
+        let mut file = std::fs::File::create(format!("{dir}/client.jar"))?;
+        file.write_all(&bytes)?;
+
